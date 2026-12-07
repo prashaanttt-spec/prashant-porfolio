@@ -13,14 +13,25 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
+interface ContactResponse {
+  ok?: boolean;
+  mode?: "email-client" | "formspree";
+  message?: string;
+  error?: string;
+}
+
 export function ContactSection() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<
-    "idle" | "submitting" | "success" | "error"
+    "idle" | "submitting" | "success" | "error" | "email-client"
   >("idle");
   const [feedback, setFeedback] = useState("");
+
+  const emailDraftHref = `mailto:${siteConfig.email}?subject=${encodeURIComponent(
+    `Portfolio message from ${name.trim() || "visitor"}`
+  )}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)}`;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -28,8 +39,7 @@ export function ContactSection() {
     setFeedback("");
 
     try {
-      const endpoint = siteConfig.formspreeEndpoint || "/api/contact";
-      const res = await fetch(endpoint, {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -38,11 +48,25 @@ export function ContactSection() {
         body: JSON.stringify({ name, email, message }),
       });
 
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        message?: string;
-        error?: string;
-      };
+      let data: ContactResponse;
+      try {
+        data = (await res.json()) as ContactResponse;
+      } catch {
+        setStatus("email-client");
+        setFeedback(
+          "The contact service returned an unreadable response. Open the pre-filled email draft instead."
+        );
+        return;
+      }
+
+      if (data.mode === "email-client") {
+        setStatus("email-client");
+        setFeedback(
+          data.message ||
+            "Direct message delivery isn't configured. Open the email draft to send this message."
+        );
+        return;
+      }
 
       if (!res.ok || data.ok === false) {
         setStatus("error");
@@ -58,8 +82,10 @@ export function ContactSection() {
       setEmail("");
       setMessage("");
     } catch {
-      setStatus("error");
-      setFeedback("Network error while sending signal. Please try again.");
+      setStatus("email-client");
+      setFeedback(
+        "Couldn't reach the contact service. Open the pre-filled email draft to send your message."
+      );
     }
   };
 
@@ -269,6 +295,24 @@ export function ContactSection() {
                   >
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--lime-text)]" />
                     <span>{feedback}</span>
+                  </div>
+                ) : null}
+
+                {status === "email-client" ? (
+                  <div
+                    role="status"
+                    className="flex items-start gap-2.5 rounded-xl border border-[var(--ultra)]/45 bg-[var(--ultra)]/10 p-3.5 text-xs text-[var(--fg-page)] sm:text-sm"
+                  >
+                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ultra)]" />
+                    <div className="space-y-2">
+                      <p>{feedback}</p>
+                      <a
+                        href={emailDraftHref}
+                        className="font-semibold text-[var(--ultra)] underline underline-offset-2"
+                      >
+                        Open pre-filled email
+                      </a>
+                    </div>
                   </div>
                 ) : null}
 

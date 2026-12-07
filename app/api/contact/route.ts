@@ -67,12 +67,15 @@ export async function POST(request: Request) {
       });
     }
 
-    return NextResponse.json({
-      ok: true,
-      mode: "api-route",
-      message:
-        "Message received by /api/contact! Connect FORMSPREE_ENDPOINT in /data/content.ts or .env.local to deliver directly to your inbox.",
-    });
+    return NextResponse.json(
+      {
+        ok: false,
+        mode: "email-client",
+        message:
+          "Direct message delivery isn't configured. Open the pre-filled email draft to send this message.",
+      },
+      { status: 503 }
+    );
   } catch {
     return NextResponse.json(
       { ok: false, error: "Invalid request payload." },

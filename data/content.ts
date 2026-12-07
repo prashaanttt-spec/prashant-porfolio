@@ -65,8 +65,7 @@ export const siteConfig = {
   // [PLACEHOLDER] Replace with your deployed Vercel URL
   siteUrl: "https://prashant-portfolio.vercel.app",
   resumeUrl: "/Prashant%20Singh%20Mandal%20Resume.pdf",
-  // [PLACEHOLDER] Optional Formspree endpoint
-  formspreeEndpoint: "",
+  formspreeEndpoint: "https://formspree.io/f/mvkrgglr",
   links: {
     github: "https://github.com/prashaanttt-spec",
     linkedin: "https://www.linkedin.com/in/prashant-singh-mandal-14bb4342b/",
