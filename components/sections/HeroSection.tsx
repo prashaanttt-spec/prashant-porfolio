@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
@@ -10,18 +10,30 @@ import { heroContent } from "@/data/content";
 import { useLenisScroll } from "@/components/providers/LenisProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 
+const heroCanvasFallback = (
+  <div
+    aria-hidden="true"
+    className="absolute inset-0 bg-[radial-gradient(circle_at_75%_35%,rgba(198,255,61,0.10),transparent_45%),radial-gradient(circle_at_20%_75%,rgba(123,92,255,0.14),transparent_45%)]"
+  />
+);
+
 const HeroCanvas = dynamic(
   () => import("@/components/sections/HeroCanvas").then((m) => m.HeroCanvas),
   {
     ssr: false,
-    loading: () => (
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(circle_at_75%_35%,rgba(198,255,61,0.10),transparent_45%),radial-gradient(circle_at_20%_75%,rgba(123,92,255,0.14),transparent_45%)]"
-      />
-    ),
+    loading: () => heroCanvasFallback,
   }
 );
+
+const subscribeToViewport = (callback: () => void) => {
+  const mediaQuery = window.matchMedia("(max-width: 767px)");
+  mediaQuery.addEventListener("change", callback);
+  return () => mediaQuery.removeEventListener("change", callback);
+};
+
+const getIsMobileViewport = () =>
+  window.matchMedia("(max-width: 767px)").matches;
+const getServerIsMobileViewport = () => true;
 
 interface HeroSectionProps {
   heroImage: string;
@@ -68,6 +80,11 @@ export function HeroSection({
   heroIsPlaceholder,
 }: HeroSectionProps) {
   const { scrollTo } = useLenisScroll();
+  const isMobileViewport = useSyncExternalStore(
+    subscribeToViewport,
+    getIsMobileViewport,
+    getServerIsMobileViewport
+  );
   const [roleIndex, setRoleIndex] = useState(0);
   const stageRef = useRef<HTMLDivElement | null>(null);
 
@@ -124,7 +141,7 @@ export function HeroSection({
       className="relative flex min-h-screen items-center overflow-hidden px-4 pb-16 pt-28 sm:px-6 lg:px-8"
     >
       <div className="pointer-events-none absolute inset-0 z-0 opacity-55 lg:opacity-100">
-        <HeroCanvas />
+        {isMobileViewport ? heroCanvasFallback : <HeroCanvas />}
         <div
           aria-hidden="true"
           className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[var(--bg-page)] to-transparent"
@@ -155,7 +172,7 @@ export function HeroSection({
                 transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
                 transition: "transform 240ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
-              className="relative z-20 flex w-[240px] items-center justify-center sm:w-[290px] lg:w-[370px]"
+              className="relative z-20 flex w-[min(240px,calc(100vw-64px))] items-center justify-center sm:w-[290px] lg:w-[370px]"
             >
               <div
                 aria-hidden="true"

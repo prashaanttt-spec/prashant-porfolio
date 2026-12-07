@@ -1,8 +1,16 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ExternalLink, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import {
+  ExternalLink,
+  Maximize2,
+  Minimize2,
+  Pause,
+  Play,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { videoWorkContent, type ReelItem } from "@/data/content";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -26,62 +34,133 @@ function ReelCard({
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const isInViewportRef = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [playbackError, setPlaybackError] = useState("");
+
+  const playVideo = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    void video
+      .play()
+      .then(() => {
+        setPlaying(true);
+        setPlaybackError("");
+      })
+      .catch(() => {
+        setPlaying(false);
+        setPlaybackError("This video couldn't be played. Check the local video file and try again.");
+      });
+  }, []);
 
   useEffect(() => {
     const el = containerRef.current;
-    const vid = videoRef.current;
-    if (!el || !vid || !videoSrc) return;
+    const video = videoRef.current;
+    if (!el || !video || !videoSrc) return;
 
-    const observer = new IntersectionObserver(
+    if (!("IntersectionObserver" in window)) {
+      video.src = videoSrc;
+      video.load();
+      return;
+    }
+
+    let sourceLoaded = false;
+    const loadObserver = new IntersectionObserver(
+      (entries) => {
+        if (!sourceLoaded && entries.some((entry) => entry.isIntersecting)) {
+          sourceLoaded = true;
+          video.src = videoSrc;
+          video.load();
+          loadObserver.disconnect();
+          if (isInViewportRef.current) playVideo();
+        }
+      },
+      { rootMargin: "240px 0px" }
+    );
+
+    const playbackObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            vid
-              .play()
-              .then(() => setPlaying(true))
-              .catch(() => setPlaying(false));
+            isInViewportRef.current = true;
+            if (sourceLoaded) playVideo();
           } else {
-            vid.pause();
-            setPlaying(false);
+            isInViewportRef.current = false;
+            if (sourceLoaded) {
+              video.pause();
+              setPlaying(false);
+            }
           }
         }
       },
       { threshold: 0.45 }
     );
 
-    observer.observe(el);
-    return () => observer.disconnect();
+    loadObserver.observe(el);
+    playbackObserver.observe(el);
+    return () => {
+      loadObserver.disconnect();
+      playbackObserver.disconnect();
+    };
+  }, [playVideo, videoSrc]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const updateFullscreen = () => {
+      setIsFullscreen(document.fullscreenElement === video);
+    };
+
+    document.addEventListener("fullscreenchange", updateFullscreen);
+    return () => {
+      document.removeEventListener("fullscreenchange", updateFullscreen);
+    };
   }, [videoSrc]);
 
   const toggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const vid = videoRef.current;
-    if (!vid) return;
+    const video = videoRef.current;
+    if (!video) return;
     const nextMuted = !muted;
-    vid.muted = nextMuted;
+    video.muted = nextMuted;
     setMuted(nextMuted);
-    if (!nextMuted && vid.paused) {
-      vid
-        .play()
-        .then(() => setPlaying(true))
-        .catch(() => {});
-    }
+    if (!nextMuted && video.paused) playVideo();
   };
 
   const togglePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const vid = videoRef.current;
-    if (!vid) return;
-    if (vid.paused) {
-      vid
-        .play()
-        .then(() => setPlaying(true))
-        .catch(() => {});
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      playVideo();
     } else {
-      vid.pause();
+      video.pause();
       setPlaying(false);
+    }
+  };
+
+  const toggleFullscreen = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const video = videoRef.current;
+    if (
+      !video ||
+      !document.fullscreenEnabled ||
+      typeof video.requestFullscreen !== "function"
+    ) {
+      setPlaybackError("Fullscreen isn't available in this browser.");
+      return;
+    }
+
+    try {
+      if (document.fullscreenElement === video) {
+        await document.exitFullscreen();
+      } else {
+        await video.requestFullscreen();
+      }
+    } catch {
+      setPlaybackError("Fullscreen isn't available in this browser.");
     }
   };
 
@@ -105,27 +184,54 @@ function ReelCard({
       >
         <div
           onClick={videoSrc ? toggleMute : undefined}
-          className="relative aspect-[9/16] w-full cursor-pointer overflow-hidden rounded-xl border border-[var(--border-glass)] bg-[#0B0A10]"
+          className={`relative aspect-[9/16] w-full overflow-hidden rounded-xl border border-[var(--border-glass)] bg-[#0B0A10] ${
+            videoSrc ? "cursor-pointer" : "cursor-default"
+          }`}
         >
           {videoSrc ? (
             <>
               <video
                 ref={videoRef}
-                src={videoSrc}
                 poster={posterSrc ?? undefined}
                 muted={muted}
                 loop
                 playsInline
-                preload="metadata"
-                className="h-full w-full object-cover"
+                controls={isFullscreen}
+                preload="none"
+                aria-label={reel.title}
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+                onError={() => {
+                  setPlaying(false);
+                  setPlaybackError("This video file couldn't be loaded.");
+                }}
+                className={`h-full w-full object-cover ${
+                  isFullscreen ? "object-contain" : ""
+                }`}
               />
-              {/* Compact play/pause & mute controls */}
-              <div className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-between gap-2">
+              <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 to-transparent px-3 pb-8 pt-3">
+                <span className="font-label rounded-full border border-white/20 bg-black/35 px-2.5 py-1 text-[9px] text-white/85 backdrop-blur-md">
+                  REEL {reel.reelNumber}
+                </span>
+                <span className="font-label text-[9px] text-white/70">
+                  PLAYING ON SITE
+                </span>
+              </div>
+              {playbackError ? (
+                <p
+                  role="alert"
+                  className="absolute inset-x-3 bottom-14 rounded-lg bg-black/80 px-3 py-2 text-center text-[11px] text-white"
+                >
+                  {playbackError}
+                </p>
+              ) : null}
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-3 pb-3 pt-8">
                 <button
                   type="button"
                   onClick={togglePlay}
                   aria-label={playing ? "Pause reel" : "Play reel"}
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#F4F1EA]/25 bg-[#0B0A10]/80 text-[#F4F1EA] backdrop-blur-md transition hover:border-[#C6FF3D] hover:text-[#C6FF3D]"
+                  aria-pressed={playing}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/65 text-white backdrop-blur-md transition hover:border-[var(--lime)] hover:text-[var(--lime)] focus-visible:outline-2 focus-visible:outline-[var(--lime)]"
                 >
                   {playing ? (
                     <Pause className="h-3.5 w-3.5" />
@@ -137,7 +243,8 @@ function ReelCard({
                   type="button"
                   onClick={toggleMute}
                   aria-label={muted ? "Unmute reel" : "Mute reel"}
-                  className="flex h-8 items-center gap-1.5 rounded-full border border-[#F4F1EA]/25 bg-[#0B0A10]/80 px-3 text-[11px] font-semibold text-[#F4F1EA] backdrop-blur-md transition hover:border-[#C6FF3D] hover:text-[#C6FF3D]"
+                  aria-pressed={!muted}
+                  className="flex h-9 items-center gap-1.5 rounded-full border border-white/25 bg-black/65 px-3 text-[10px] font-semibold text-white backdrop-blur-md transition hover:border-[var(--lime)] hover:text-[var(--lime)] focus-visible:outline-2 focus-visible:outline-[var(--lime)]"
                 >
                   {muted ? (
                     <>
@@ -149,6 +256,21 @@ function ReelCard({
                       <Volume2 className="h-3.5 w-3.5 text-[#C6FF3D]" />
                       <span>Live</span>
                     </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleFullscreen}
+                  aria-label={
+                    isFullscreen ? "Exit fullscreen" : "Enter fullscreen"
+                  }
+                  aria-pressed={isFullscreen}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/65 text-white backdrop-blur-md transition hover:border-[var(--lime)] hover:text-[var(--lime)] focus-visible:outline-2 focus-visible:outline-[var(--lime)]"
+                >
+                  {isFullscreen ? (
+                    <Minimize2 className="h-4 w-4" />
+                  ) : (
+                    <Maximize2 className="h-4 w-4" />
                   )}
                 </button>
               </div>
@@ -171,7 +293,7 @@ function ReelCard({
 
               <div className="relative z-10 flex items-center justify-between text-[11px] font-semibold text-[#9A97A8]">
                 <span>REEL {reel.reelNumber}</span>
-                <span className="text-[#C6FF3D]">MP4</span>
+                <span className="text-[#C6FF3D]">ON INSTAGRAM</span>
               </div>
 
               <div className="relative z-10 my-auto flex flex-col items-center gap-3 text-center">
@@ -190,7 +312,7 @@ function ReelCard({
               </div>
 
               <p className="relative z-10 text-center text-[11px] text-[#9A97A8]">
-                Add /public{reel.videoPath}
+                Original video file isn&apos;t hosted here yet.
               </p>
             </div>
           )}
@@ -200,15 +322,17 @@ function ReelCard({
           <h3 className="font-display text-base font-bold text-[var(--fg-page)]">
             {reel.title}
           </h3>
-          <a
-            href={reel.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[var(--coral)] hover:underline"
-          >
-            View on Instagram
-            <ExternalLink className="h-3 w-3" />
-          </a>
+          {!videoSrc ? (
+            <a
+              href={reel.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[var(--coral)] hover:underline"
+            >
+              View on Instagram
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          ) : null}
         </div>
       </GlassCard>
     </motion.div>

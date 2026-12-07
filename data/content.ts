@@ -64,7 +64,7 @@ export const siteConfig = {
   email: "prashaanttt@gmail.com",
   // [PLACEHOLDER] Replace with your deployed Vercel URL
   siteUrl: "https://prashant-portfolio.vercel.app",
-  resumeUrl: "/resume.pdf",
+  resumeUrl: "/Prashant%20Singh%20Mandal%20Resume.pdf",
   // [PLACEHOLDER] Optional Formspree endpoint
   formspreeEndpoint: "",
   links: {
@@ -111,7 +111,7 @@ export const heroContent = {
   },
   resumeCta: {
     label: "Download Resume",
-    href: "/resume.pdf",
+    href: siteConfig.resumeUrl,
   },
   photoAlt: "Prashant Singh Mandal, B.Tech CSE student, video editor and developer",
 };
@@ -213,7 +213,7 @@ export const videoWorkContent = {
   headingPrefix: "Cuts that stop the",
   headingAccent: "scroll",
   subtitle:
-    "Native vertical reels — muted autoplay in view, tap to unmute or use playback controls.",
+    "Watch original videos here when available; Instagram links remain as a fallback for reels not hosted on this site.",
   watchMoreLabel: "Watch more on Instagram",
   watchMoreUrl: "https://www.instagram.com/prashaanttt._/",
   reels: [

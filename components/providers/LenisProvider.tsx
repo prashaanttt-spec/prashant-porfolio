@@ -67,7 +67,7 @@ export function LenisProvider({ children }: { children: React.ReactNode }) {
       if (target === "#top") {
         lenisRef.current.scrollTo(0);
       } else {
-        lenisRef.current.scrollTo(target, { offset: -88 });
+        lenisRef.current.scrollTo(target);
       }
       return;
     }

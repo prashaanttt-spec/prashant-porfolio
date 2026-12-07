@@ -25,11 +25,8 @@ export function Navbar() {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveId(`#${entry.target.id}`);
-          }
-        }
+        const activeEntry = entries.find((entry) => entry.isIntersecting);
+        setActiveId(activeEntry ? `#${activeEntry.target.id}` : "");
       },
       { rootMargin: "-36% 0px -54% 0px", threshold: 0 }
     );
