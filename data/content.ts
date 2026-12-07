@@ -87,11 +87,18 @@ export const siteConfig = {
   },
 };
 
+export const codingContent = {
+  eyebrow: "CODING",
+  headingPrefix: "A separate lane for",
+  headingAccent: "code & cloud",
+  subtitle:
+    "Explore my programming skills and software projects, kept separate from my video editing portfolio.",
+};
+
 export const navLinks = [
+  { label: "Video Editing", href: "#video-work" },
+  { label: "Coding", href: "#coding" },
   { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Projects", href: "#projects" },
-  { label: "Reels", href: "#video-work" },
   { label: "Certifications", href: "#certifications" },
   { label: "Mission Log", href: "#mission-log" },
   { label: "Contact", href: "#contact" },
@@ -101,12 +108,12 @@ export const heroContent = {
   badge: "AWS Student Builder Group • Rungta University",
   firstName: "Prashant",
   lastName: "Singh Mandal",
-  roles: ["Video Editor", "Developer", "Cloud Enthusiast"],
+  roles: ["Video Editor", "Short-form Editor", "Motion Graphics"],
   subtitle:
-    "B.Tech CSE student at Rungta College of Engineering & Technology, Bhilai. Merging procedural programming and web development with creative video production.",
+    "I edit short-form videos, promos, and social content with subtitles and motion graphics. My coding projects have their own section below.",
   primaryCta: {
-    label: "View Work",
-    href: "#projects",
+    label: "View Editing Work",
+    href: "#video-work",
   },
   resumeCta: {
     label: "Download Resume",
@@ -132,9 +139,9 @@ export const aboutContent = {
 export const skillsContent = {
   eyebrow: "Skills",
   headingPrefix: "Code, cloud &",
-  headingAccent: "creative cuts",
+  headingAccent: "engineering",
   subtitle:
-    "Technical foundations paired with video production and post-production craft.",
+    "Technical foundations across programming, web development, version control, and cloud.",
   codeAndCloud: [
     { name: "Python", tag: "Language", accent: "lime" },
     { name: "OOP", tag: "Paradigm", accent: "ultra" },
@@ -146,8 +153,14 @@ export const skillsContent = {
   video: [
     { name: "Video Creation", tag: "Production", accent: "coral" },
     { name: "Video Editing", tag: "Post-Production", accent: "lime" },
+    { name: "Color Grading", tag: "Color & Finish", accent: "ultra" },
     { name: "Subtitles", tag: "Accessibility & Pacing", accent: "ultra" },
     { name: "Motion Graphics", tag: "Visual Storytelling", accent: "coral" },
+  ] satisfies SkillItem[],
+  videoTools: [
+    { name: "CapCut PC", tag: "Video Editing", accent: "coral" },
+    { name: "Adobe After Effects (AE)", tag: "Motion Graphics", accent: "ultra" },
+    { name: "Adobe Premiere Pro (PR)", tag: "Video Editing", accent: "lime" },
   ] satisfies SkillItem[],
 };
 
@@ -208,18 +221,18 @@ export const projectsContent = {
 };
 
 export const videoWorkContent = {
-  eyebrow: "Video Work",
+  eyebrow: "Video Editing",
   headingPrefix: "Cuts that stop the",
   headingAccent: "scroll",
   subtitle:
-    "Watch original videos here when available; Instagram links remain as a fallback for reels not hosted on this site.",
+    "A few favorite edits and short-form stories. Tap a reel to watch it on Instagram.",
   watchMoreLabel: "Watch more on Instagram",
   watchMoreUrl: "https://www.instagram.com/prashaanttt._/",
   reels: [
     {
       id: "reel-1",
       reelNumber: "01",
-      title: "[PLACEHOLDER] Reel 01",
+      title: "Reel 01",
       url: "https://www.instagram.com/reel/DezetmWoikP",
       videoPath: "/reels/reel-1.mp4",
       posterPath: "/reels/1.jpg",
@@ -227,7 +240,7 @@ export const videoWorkContent = {
     {
       id: "reel-2",
       reelNumber: "02",
-      title: "[PLACEHOLDER] Reel 02",
+      title: "Reel 02",
       url: "https://www.instagram.com/reel/DeYVOH6IXC0",
       videoPath: "/reels/reel-2.mp4",
       posterPath: "/reels/2.jpg",
@@ -235,7 +248,7 @@ export const videoWorkContent = {
     {
       id: "reel-3",
       reelNumber: "03",
-      title: "[PLACEHOLDER] Reel 03",
+      title: "Reel 03",
       url: "https://www.instagram.com/reel/DOOWtOugTc1",
       videoPath: "/reels/reel-3.mp4",
       posterPath: "/reels/3.jpg",
@@ -243,7 +256,7 @@ export const videoWorkContent = {
     {
       id: "reel-4",
       reelNumber: "04",
-      title: "[PLACEHOLDER] Reel 04",
+      title: "Reel 04",
       url: "https://www.instagram.com/reel/DO0ZHrOAWzQ",
       videoPath: "/reels/reel-4.mp4",
       posterPath: "/reels/4.jpg",

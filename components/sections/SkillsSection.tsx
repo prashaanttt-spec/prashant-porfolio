@@ -4,16 +4,12 @@ import React from "react";
 import { motion } from "framer-motion";
 import {
   Braces,
-  Captions,
   Cloud,
   Code2,
   Cpu,
-  Film,
   GitBranch,
   Plus,
-  Sparkles,
   Terminal,
-  Video,
 } from "lucide-react";
 import { skillsContent, type SkillItem } from "@/data/content";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -27,10 +23,6 @@ function getSkillIcon(name: string) {
   if (lower.includes("html")) return <Code2 className="h-5 w-5" />;
   if (lower.includes("git")) return <GitBranch className="h-5 w-5" />;
   if (lower.includes("aws")) return <Cloud className="h-5 w-5" />;
-  if (lower.includes("creation")) return <Video className="h-5 w-5" />;
-  if (lower.includes("editing")) return <Film className="h-5 w-5" />;
-  if (lower.includes("subtitle")) return <Captions className="h-5 w-5" />;
-  if (lower.includes("motion")) return <Sparkles className="h-5 w-5" />;
   return <Plus className="h-5 w-5" />;
 }
 
@@ -131,20 +123,12 @@ export function SkillsSection() {
           subtitle={skillsContent.subtitle}
         />
 
-        <div className="grid gap-8 lg:grid-cols-2">
-          <SkillGroup
-            title="Code & Cloud"
-            badge="Engineering"
-            items={skillsContent.codeAndCloud}
-            glowColor="lime"
-          />
-          <SkillGroup
-            title="Video"
-            badge="Production"
-            items={skillsContent.video}
-            glowColor="coral"
-          />
-        </div>
+        <SkillGroup
+          title="Code & Cloud"
+          badge="Engineering"
+          items={skillsContent.codeAndCloud}
+          glowColor="lime"
+        />
       </div>
     </section>
   );

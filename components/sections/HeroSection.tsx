@@ -3,10 +3,24 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
-import { ArrowDown, ArrowUpRight, Cloud, Download, Play } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Cloud,
+  Download,
+  Play,
+  Sparkles,
+} from "lucide-react";
 import { AwsSbgBadge, RungtaBadge } from "@/components/ui/OrgBadges";
-import { heroContent } from "@/data/content";
+import { InstagramIcon } from "@/components/ui/BrandIcons";
+import { heroContent, siteConfig } from "@/data/content";
 import { useLenisScroll } from "@/components/providers/LenisProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 
@@ -87,6 +101,7 @@ export function HeroSection({
   );
   const [roleIndex, setRoleIndex] = useState(0);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -185,10 +200,52 @@ export function HeroSection({
                 <div className="h-full w-full rounded-full bg-[var(--bg-page)]/90" />
               </div>
 
-              <div
+              <motion.div
                 aria-hidden="true"
                 className="absolute inset-6 rounded-full bg-gradient-to-tr from-[var(--lime)]/25 via-[var(--ultra)]/30 to-[var(--coral)]/20 blur-2xl"
+                animate={
+                  shouldReduceMotion
+                    ? undefined
+                    : { opacity: [0.45, 0.8, 0.45], scale: [0.94, 1.08, 0.94] }
+                }
+                transition={{
+                  duration: 5.5,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
               />
+              <motion.div
+                aria-hidden="true"
+                className="absolute -left-3 top-[36%] text-[var(--coral)]"
+                animate={
+                  shouldReduceMotion
+                    ? undefined
+                    : { y: [0, -8, 0], rotate: [0, 20, 0] }
+                }
+                transition={{
+                  duration: 4.5,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                <Sparkles className="h-4 w-4" />
+              </motion.div>
+              <motion.div
+                aria-hidden="true"
+                className="absolute -right-2 top-[68%] text-[var(--lime)]"
+                animate={
+                  shouldReduceMotion
+                    ? undefined
+                    : { y: [0, 7, 0], rotate: [0, -25, 0] }
+                }
+                transition={{
+                  duration: 5,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+              </motion.div>
 
               {/* Bottom edge faded with mask gradient + zoomed dynamic entrance & float */}
               <motion.div
@@ -198,9 +255,9 @@ export function HeroSection({
                 className="relative z-20 aspect-[4/4.85] w-full overflow-hidden"
                 style={{
                   WebkitMaskImage:
-                    "linear-gradient(to bottom, black 74%, transparent 100%)",
+                    "linear-gradient(to bottom, black 72%, transparent 100%)",
                   maskImage:
-                    "linear-gradient(to bottom, black 74%, transparent 100%)",
+                    "linear-gradient(to bottom, black 72%, transparent 100%)",
                 }}
               >
                 <motion.div
@@ -225,7 +282,7 @@ export function HeroSection({
                     className={`object-contain object-bottom transition-[filter] duration-300 ${
                       heroIsPlaceholder
                         ? "drop-shadow-[0_0_26px_rgba(123,92,255,0.4)]"
-                        : "origin-bottom scale-[1.52] drop-shadow-[0_0_28px_rgba(198,255,61,0.42)] hover:drop-shadow-[0_0_38px_rgba(123,92,255,0.65)]"
+                        : "origin-bottom scale-[1.52] translate-x-16 sm:translate-x-20 lg:translate-x-24 drop-shadow-[0_0_28px_rgba(198,255,61,0.42)] hover:drop-shadow-[0_0_38px_rgba(123,92,255,0.65)]"
                     }`}
                   />
                 </motion.div>
@@ -251,6 +308,25 @@ export function HeroSection({
                   {orb.icon}
                 </motion.div>
               ))}
+              <motion.a
+                href={siteConfig.links.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open Prashant's Instagram profile"
+                animate={
+                  shouldReduceMotion
+                    ? undefined
+                    : { y: [0, -10, 0], rotate: [0, 12, 0, -12, 0] }
+                }
+                transition={{
+                  duration: 5,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="glass-card absolute left-0 top-[58%] z-40 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--coral)]/65 text-[var(--coral)] shadow-[0_0_22px_rgba(255,92,122,0.24)] transition hover:border-[var(--lime)] hover:text-[var(--lime)] focus-visible:outline-2 focus-visible:outline-[var(--lime)] lg:-left-4 lg:top-[56%]"
+              >
+                <InstagramIcon className="h-5 w-5" />
+              </motion.a>
             </motion.div>
           </div>
 
