@@ -196,6 +196,13 @@ h4,
   color: #0b0a10;
 }
 
+@media (max-width: 767px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
