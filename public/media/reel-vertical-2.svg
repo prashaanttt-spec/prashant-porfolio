@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960" width="540" height="960">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#060812"/>
+        <stop offset="100%" stop-color="#141129"/>
+      </linearGradient>
+      <radialGradient id="orb1" cx="0.3" cy="0.3" r="0.55">
+        <stop offset="0%" stop-color="#F472B6" stop-opacity="0.38"/>
+        <stop offset="100%" stop-color="#F472B6" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="orb2" cx="0.75" cy="0.75" r="0.55">
+        <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="540" height="960" fill="url(#bg)"/>
+    <rect width="540" height="960" fill="url(#orb1)"/>
+    <rect width="540" height="960" fill="url(#orb2)"/>
+    <rect x="24" y="24" width="492" height="912" rx="18" fill="none" stroke="rgba(255,255,255,0.12)" stroke-dasharray="8 8"/>
+    <circle cx="270" cy="480" r="64" fill="rgba(5,6,10,0.55)" stroke="#F472B6" stroke-opacity="0.55" stroke-width="2"/>
+    <path d="M258 460 L292 480 L258 500 Z" fill="#F8FAFC"/>
+    <g fill="#F472B6" fill-opacity="0.55">
+      <rect x="44.0" y="882" width="6" height="12" rx="3"/><rect x="69.1" y="872.5" width="6" height="31" rx="3"/><rect x="94.2" y="880" width="6" height="16" rx="3"/><rect x="119.3" y="870.5" width="6" height="35" rx="3"/><rect x="144.4" y="878" width="6" height="20" rx="3"/><rect x="169.6" y="868.5" width="6" height="39" rx="3"/><rect x="194.7" y="876" width="6" height="24" rx="3"/><rect x="219.8" y="866.5" width="6" height="43" rx="3"/><rect x="244.9" y="874" width="6" height="28" rx="3"/><rect x="270.0" y="881.5" width="6" height="13" rx="3"/><rect x="295.1" y="872" width="6" height="32" rx="3"/><rect x="320.2" y="879.5" width="6" height="17" rx="3"/><rect x="345.3" y="870" width="6" height="36" rx="3"/><rect x="370.4" y="877.5" width="6" height="21" rx="3"/><rect x="395.6" y="868" width="6" height="40" rx="3"/><rect x="420.7" y="875.5" width="6" height="25" rx="3"/><rect x="445.8" y="866" width="6" height="44" rx="3"/><rect x="470.9" y="873.5" width="6" height="29" rx="3"/>
+    </g>
+    <text x="44" y="58" font-family="monospace" font-size="14" fill="#E2E8F0">9:16 REEL // AFTERMOVIE</text>
+    <text x="496" y="58" text-anchor="end" font-family="monospace" font-size="14" fill="#F472B6">00:00:56:04</text>
+  </svg>

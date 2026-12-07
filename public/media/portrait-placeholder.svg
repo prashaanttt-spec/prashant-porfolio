@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" width="640" height="760">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A0E1C"/>
+      <stop offset="55%" stop-color="#11162B"/>
+      <stop offset="100%" stop-color="#19102A"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.28" cy="0.25" r="0.6">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.75" cy="0.72" r="0.55">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="760" fill="url(#bg)"/>
+  <rect width="640" height="760" fill="url(#glow1)"/>
+  <rect width="640" height="760" fill="url(#glow2)"/>
+  <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
+    <line x1="0" y1="190" x2="640" y2="190"/>
+    <line x1="0" y1="380" x2="640" y2="380"/>
+    <line x1="0" y1="570" x2="640" y2="570"/>
+    <line x1="160" y1="0" x2="160" y2="760"/>
+    <line x1="320" y1="0" x2="320" y2="760"/>
+    <line x1="480" y1="0" x2="480" y2="760"/>
+  </g>
+  <circle cx="320" cy="300" r="190" fill="none" stroke="rgba(34,211,238,0.22)" stroke-dasharray="6 8"/>
+  <circle cx="320" cy="275" r="88" fill="url(#sil)" stroke="rgba(34,211,238,0.5)" stroke-width="1.5"/>
+  <path d="M150 670 C150 515 225 435 320 435 C415 435 490 515 490 670 Z" fill="url(#sil)" stroke="rgba(139,92,246,0.5)" stroke-width="1.5"/>
+  <rect x="44" y="44" width="170" height="32" rx="16" fill="rgba(5,6,10,0.65)" stroke="rgba(34,211,238,0.35)"/>
+  <circle cx="66" cy="60" r="4.5" fill="#22D3EE"/>
+  <text x="82" y="65" font-family="monospace" font-size="12" fill="#E2E8F0">PORTRAIT SLOT</text>
+  <text x="320" y="715" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#94A3B8">Replace in /data/content.ts → portraitImage</text>
+</svg>
